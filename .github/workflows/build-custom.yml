@@ -1,5 +1,7 @@
 name: build Custom
 
+permissions:/n  contents: write
+
 on:
     workflow_dispatch:
       inputs:
@@ -7,7 +9,7 @@ on:
           required: true
           type: choice
           description: "选择内核版本"
-          default: "latest"
+          default: "6.6.89"
           options:
               - 'latest'
               - '6.6.89'
@@ -61,7 +63,7 @@ on:
         droidspace:
           type: boolean
           description: "Droidspace-OSS 支持"
-          default: false
+          default: true
         ntsync:
           type: boolean
           description: "NTSync 支持"
@@ -197,6 +199,16 @@ jobs:
           name: Anykernel3
           path: kernel_workspace/AnyKernel3_Op_ACE6.zip
           archive: false
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ace6-ds-${{ github.run_number }}
+          name: Ace6 Droidspaces kernel ${{ github.run_number }}
+          files: kernel_workspace/AnyKernel3_Op_ACE6.zip
+          generate_release_notes: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Upload to telegram
         run: |
